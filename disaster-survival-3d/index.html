@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌪️ DISASTER ZONE - Survival Game</title>
+  <link rel="stylesheet" href="/src/styles/main.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+
+<body>
+  <canvas id="canvas"></canvas>
+
+  <!-- MAIN MENU -->
+  <div id="main-menu" class="screen">
+    <div class="menu-content">
+      <h1 class="game-title">🌪️ DISASTER ZONE</h1>
+      <p class="tagline">SURVIVE THE CHAOS</p>
+      <div class="menu-buttons">
+        <button class="btn btn-primary" id="btn-start">START GAME</button>
+        <button class="btn btn-secondary" id="btn-instructions">HOW TO PLAY</button>
+      </div>
+      <div class="high-score">
+        🏆 BEST TIME: <span id="best-time">0:00</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSTRUCTIONS SCREEN -->
+  <div id="instructions-screen" class="screen" style="display: none;">
+    <div class="menu-content">
+      <h2>📖 HOW TO PLAY</h2>
+      <div class="instructions">
+        <div class="instruction-item">
+          <span class="key">W A S D</span>
+          <span class="desc">Move around</span>
+        </div>
+        <div class="instruction-item">
+          <span class="key">SHIFT</span>
+          <span class="desc">Sprint (uses stamina)</span>
+        </div>
+        <div class="instruction-item">
+          <span class="key">MOUSE</span>
+          <span class="desc">Look around</span>
+        </div>
+      </div>
+      <div class="goal">
+        <h3>🎯 OBJECTIVE</h3>
+        <p>Survive natural disasters for as long as possible!</p>
+        <ul>
+          <li>🌊 Avoid flood zones - seek high ground</li>
+          <li>🌪️ Escape tornado paths - keep moving</li>
+          <li>🌍 Earthquake - stay away from buildings</li>
+          <li>☄️ Meteor shower - dodge the red circles</li>
+          <li>💚 Green zones HEAL you</li>
+          <li>🔴 Red zones cause DAMAGE</li>
+        </ul>
+      </div>
+      <button class="btn btn-primary" id="btn-back">BACK TO MENU</button>
+    </div>
+  </div>
+
+  <!-- HUD (IN-GAME) -->
+  <div id="hud" style="display: none;">
+    <!-- Top Bar: Timer + Round + Disaster info -->
+    <div class="hud-top-bar">
+      <div class="hud-top-left">
+        <div class="round-badge" id="round-badge">ROUND <span id="round-number">1</span></div>
+      </div>
+      <div class="hud-top-center">
+        <div class="main-timer">
+          <div class="timer-label">⏱️ SURVIVED</div>
+          <div class="timer-value" id="survival-time">0:00</div>
+        </div>
+      </div>
+      <div class="hud-top-right">
+        <div class="score-display">
+          <span class="score-label">SCORE</span>
+          <span class="score-value" id="score-value">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Disaster bar (below top bar) -->
+    <div class="hud-disaster-bar">
+      <div class="disaster-warning" id="disaster-warning">
+        <span class="disaster-warning-icon" id="disaster-name">🌊 FLOOD</span>
+        <span class="disaster-warning-msg" id="disaster-message">Seek high ground!</span>
+        <span class="warning-timer" id="warning-timer">Starting in 10s</span>
+      </div>
+
+      <div class="disaster-active" id="disaster-active" style="display: none;">
+        <span class="disaster-active-icon" id="active-disaster-icon">🌊</span>
+        <span class="disaster-active-name" id="active-disaster-name">FLOOD</span>
+        <span class="disaster-timer" id="disaster-timer">45s remaining</span>
+      </div>
+    </div>
+
+    <!-- Left side: Health + Stamina -->
+    <div class="hud-left">
+      <div class="stat-bar">
+        <span class="icon">❤️</span>
+        <div class="bar health-bar">
+          <div class="bar-fill" id="health-fill"></div>
+        </div>
+        <span class="stat-text" id="health-text">100</span>
+      </div>
+
+      <div class="stat-bar">
+        <span class="icon">⚡</span>
+        <div class="bar stamina-bar">
+          <div class="bar-fill" id="stamina-fill"></div>
+        </div>
+        <span class="stat-text" id="stamina-text">100%</span>
+      </div>
+    </div>
+
+    <!-- Bottom controls hint only -->
+    <div class="hud-bottom">
+      <div class="controls-hint">
+        WASD: Move | SHIFT: Sprint
+      </div>
+    </div>
+
+    <!-- Damage Vignette -->
+    <div class="damage-vignette" id="damage-vignette"></div>
+
+    <!-- Safe Zone Indicator -->
+    <div class="safe-zone-indicator" id="safe-zone-indicator">
+      ✅ SAFE ZONE
+    </div>
+  </div>
+
+  <!-- GAME OVER SCREEN -->
+  <div id="game-over-screen" class="screen" style="display: none;">
+    <div class="menu-content">
+      <h1 class="game-over-title">💀 GAME OVER</h1>
+      <div class="final-stats">
+        <div class="stat-item">
+          <span class="stat-label">⏱️ TIME SURVIVED</span>
+          <span class="stat-value" id="final-time">0:00</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">🌪️ DISASTER</span>
+          <span class="stat-value" id="final-disaster">Flood</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">🏅 ROUNDS CLEARED</span>
+          <span class="stat-value" id="final-rounds">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">⭐ SCORE</span>
+          <span class="stat-value" id="final-score">0</span>
+        </div>
+        <div class="stat-item new-record" id="new-record" style="display: none;">
+          <span class="stat-label">🏆 NEW RECORD!</span>
+        </div>
+      </div>
+      <div class="menu-buttons">
+        <button class="btn btn-primary" id="btn-restart">TRY AGAIN</button>
+        <button class="btn btn-secondary" id="btn-menu">MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VICTORY SCREEN -->
+  <div id="victory-screen" class="screen" style="display: none;">
+    <div class="menu-content">
+      <h1 class="victory-title">🎉 ROUND CLEAR!</h1>
+      <div class="final-stats">
+        <div class="stat-item">
+          <span class="stat-label">⏱️ TIME SURVIVED</span>
+          <span class="stat-value" id="victory-time">0:00</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">🌪️ DISASTER</span>
+          <span class="stat-value" id="victory-disaster">Flood</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">⭐ ROUND SCORE</span>
+          <span class="stat-value" id="victory-score">0</span>
+        </div>
+      </div>
+      <div class="menu-buttons">
+        <button class="btn btn-primary" id="btn-next-round">NEXT ROUND →</button>
+        <button class="btn btn-secondary" id="btn-end">END GAME</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Screen -->
+  <div id="loading-screen">
+    <div class="loading-content">
+      <h1>🌪️ DISASTER ZONE</h1>
+      <div class="loading-bar">
+        <div class="loading-progress"></div>
+      </div>
+      <p>Loading catastrophe...</p>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>
